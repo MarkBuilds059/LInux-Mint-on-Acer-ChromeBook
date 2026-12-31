@@ -78,189 +78,765 @@ into a fully functional, general-purpose Linux laptop.
 - [ ] Resolve battery-only startup issue
 
 ---
+# 🛠️ Complete Installation Guide
 
-# 🛠️ Conversion Process
+This guide documents the process of replacing ChromeOS
+with Linux Mint XFCE on an Acer Chromebook 315 CB315-4H
+using MrChromebox UEFI Full ROM firmware.
 
-## Phase 1 — Device Identification
-
-Before beginning the conversion, the Chromebook model
-and motherboard codename were identified to determine
-firmware compatibility.
-
-### Device Information
-
-- Model: Acer CB315-4H
-- Board: MAGMA
-
-Identifying the correct motherboard is important because
-different Chromebook models can require different firmware
-and hardware procedures.
+> [!WARNING]
+> This process permanently replaces the original firmware
+> and erases existing operating system data.
+>
+> Incorrect firmware installation can render your
+> Chromebook unbootable.
+>
+> Only perform this conversion on a personally owned,
+> unmanaged device. Back up all important files first.
 
 ---
 
-## Phase 2 — Hardware Preparation
+## Step 1 — Required Equipment
 
-The Chromebook was disassembled to access the motherboard
-and investigate firmware write protection.
+### Hardware
 
-This phase involved:
+- Acer Chromebook 315 CB315-4H
+- 16GB USB flash drive
+- Separate USB drive for firmware backup
+- Windows computer
+- Precision Phillips screwdriver
+- Plastic opening tool
+- Jumper wire
+- Chromebook charger
+- Internet connection
 
-- Removing the bottom cover
-- Identifying motherboard components
-- Investigating hardware write protection
-- Performing the required hardware modification
-- Inspecting motherboard connections
-- Reassembling the device
+### Software & Documentation
 
-### Motherboard
-
-<<img width="300" alt="Clean green motherboard, annotations removed (1)" src="https://github.com/user-attachments/assets/19b722bc-139a-4282-b609-15ade7c6c7f6" />
-!-- Insert motherboard photograph here -->
-
-### Hardware Modification   
-
-<img width="300" alt="ChatGPT Image Dec 31, 2026, 02_13_30 PM" src="https://github.com/user-attachments/assets/13e6941a-6287-4761-9b0e-9b789d864f08" />
-<!-- Insert hardware modification photograph here -->
-Take some wire and strip both ends. Then put each end in one of those holes that are circled in red in the photo above to connect them. Then Secure it with electrical tape cause if the wires fall out or lose connection it wont work.
-
-Hardware modification procedures vary between Chromebook
-models. Incorrect connections can permanently damage
-the motherboard.
-
----
-
-## Phase 3 — Custom Firmware
-
-MrChromebox firmware was installed to support booting
-and installing a conventional Linux operating system.
-
-### Firmware Objectives
-
-- Enable alternative operating system installation
-- Support bootable USB installation media
-- Provide a compatible boot environment for Linux Mint
-
-### Firmware Resources
-
-- [MrChromebox Website](https://mrchromebox.tech/)
-- [MrChromebox Documentation](https://docs.mrchromebox.tech/)
-
----
-
-## Phase 4 — Creating Bootable Installation Media
-
-A 16GB USB flash drive was used to create the Linux Mint
-installation media.
-
-### Software Used
-
-| Software | Purpose |
+| Resource | Link |
 |---|---|
-| Linux Mint XFCE ISO | Operating system installation |
-| Rufus | Bootable USB creation |
+| Linux Mint XFCE | [Download](https://linuxmint.com/download.php) |
+| Rufus | [Download](https://rufus.ie/) |
+| MrChromebox | [Website](https://mrchromebox.tech/) |
+| Firmware Utility | [Documentation](https://docs.mrchromebox.tech/docs/fwscript.html) |
+| Supported Devices | [Compatibility List](https://docs.mrchromebox.tech/docs/supported-devices.html) |
+| Developer Mode | [Instructions](https://docs.mrchromebox.tech/docs/boot-modes/developer.html) |
+| Firmware Write Protection | [Documentation](https://docs.mrchromebox.tech/docs/firmware/wp/disabling.html) |
+| MAGMA Jumper Location | [Reference Photo](https://docs.mrchromebox.tech/images/wp/magma_wp_jumper.jpg) |
+| Firmware Installation | [Instructions](https://docs.mrchromebox.tech/docs/firmware/flashing-firmware.html) |
+| UEFI Boot Menu | [Documentation](https://docs.mrchromebox.tech/docs/firmware/booting.html) |
+| Linux Mint Installation | [Official Guide](https://linuxmint-installation-guide.readthedocs.io/en/latest/) |
+| Firmware Recovery | [Recovery Guide](https://docs.mrchromebox.tech/docs/reverting/) |
 
-### Procedure
+---
 
-1. Download the Linux Mint XFCE ISO.
-2. Download and open Rufus on a Windows computer.
-3. Insert the 16GB USB flash drive.
+## Step 2 — Verify Chromebook Compatibility
+
+Before modifying any hardware, verify the exact Chromebook
+model and motherboard codename.
+
+### This Project's Configuration
+
+| Property | Value |
+|---|---|
+| Manufacturer | Acer |
+| Model | CB315-4H |
+| Board Codename | MAGMA |
+| Security Chip | CR50 |
+| Hardware WP Method | Jumper |
+| UEFI Full ROM Support | Yes |
+| Target Operating System | Linux Mint XFCE |
+
+Open Chrome and navigate to:
+
+```text
+chrome://system
+```
+
+Locate the hardware identification information (`HWID`)
+and compare it with the supported devices list.
+
+[Check Supported Devices](https://docs.mrchromebox.tech/docs/supported-devices.html)
+
+> [!IMPORTANT]
+> Different Acer Chromebook 315 models can have completely
+> different motherboards. Do not rely on the product name alone.
+
+---
+
+## Step 3 — Create the Bootable Linux Mint USB
+
+This step is performed on a separate Windows computer.
+
+### Download Linux Mint
+
+1. Visit https://linuxmint.com/download.php
+2. Select the XFCE edition.
+3. Choose a download mirror.
+4. Download the 64-bit ISO file.
+5. Verify the downloaded ISO.
+
+### Verify the ISO Using PowerShell
+
+Open PowerShell and navigate to your Downloads folder.
+
+```powershell
+Set-Location "$HOME\Downloads"
+```
+
+Calculate the SHA256 checksum.
+
+```powershell
+Get-FileHash -Path .\linuxmint*.iso -Algorithm SHA256
+```
+
+Compare the resulting checksum with the SHA256 value
+published by Linux Mint for your exact ISO.
+
+[Official ISO Verification Guide](https://linuxmint-installation-guide.readthedocs.io/en/latest/verify.html)
+
+### Create the USB Using Rufus
+
+1. Download Rufus from https://rufus.ie/
+2. Insert the 16GB USB drive.
+3. Launch Rufus.
 4. Select the correct USB device.
-5. Select the downloaded Linux Mint ISO.
-6. Start the USB creation process.
-7. Wait for Rufus to complete.
-8. Safely eject the USB drive.
+5. Click SELECT.
+6. Locate the downloaded Linux Mint ISO.
+7. Leave the automatically selected settings at their defaults.
+8. Click START.
+9. Confirm that the selected USB drive can be erased.
+10. Wait until Rufus displays READY.
+11. Safely eject the USB drive.
 
-Creating bootable installation media erases existing
-data on the selected USB drive.
-
-### Downloads
-
-- [Linux Mint](https://linuxmint.com/download.php)
-- [Rufus](https://rufus.ie/)
+Keep this USB drive separate from your firmware backup.
 
 ---
 
-## Phase 5 — Linux Mint Installation
+## Step 4 — Enable Developer Mode
 
-After installing the custom firmware and preparing
-the bootable USB drive, Linux Mint XFCE was installed
-onto the Chromebook's internal storage.
+> [!WARNING]
+> Enabling Developer Mode erases locally stored user data.
 
-### Installation Summary
+1. Completely shut down the Chromebook.
+2. Hold the following keys:
 
-1. Connected the bootable USB drive.
-2. Started the Chromebook using external power.
-3. Booted into the Linux Mint live environment.
-4. Started the Linux Mint installer.
-5. Selected the internal storage for installation.
-6. Replaced ChromeOS with Linux Mint.
-7. Completed the installation.
-8. Removed the installation media.
-9. Booted into the installed Linux Mint desktop.
+```text
+ESC + REFRESH + POWER
+```
 
-### Installation Result
+3. Wait for the ChromeOS recovery screen.
+4. Press:
 
-| Item | Result |
+```text
+CTRL + D
+```
+
+5. Confirm enabling Developer Mode using the on-screen prompt.
+6. Allow the Chromebook to reset and restart.
+7. Wait for the Developer Mode warning screen.
+8. Press `CTRL + D` to continue booting.
+9. Connect to Wi-Fi during ChromeOS setup.
+
+[Developer Mode Documentation](https://docs.mrchromebox.tech/docs/boot-modes/developer.html)
+
+---
+
+## Step 5 — Access the Motherboard
+
+1. Completely shut down the Chromebook.
+2. Disconnect the charger.
+3. Remove all connected USB devices.
+4. Place the Chromebook upside down on a clean,
+   nonconductive work surface.
+5. Remove the bottom cover screws.
+6. Carefully release the plastic clips using a plastic
+   opening tool.
+7. Lift the bottom cover.
+8. Locate and disconnect the internal battery connector.
+
+Avoid damaging the battery, ribbon cables, and motherboard
+components.
+
+### Motherboard Overview
+
+<!-- Insert original motherboard photograph here -->
+
+---
+
+## Step 6 — Firmware Write Protection
+
+The MAGMA motherboard uses a hardware write-protection
+jumper that must be addressed before installing UEFI
+Full ROM firmware.
+
+### Official Jumper Reference
+
+![MAGMA Write Protection Jumper](https://docs.mrchromebox.tech/images/wp/magma_wp_jumper.jpg)
+
+[View Full Resolution Reference](https://docs.mrchromebox.tech/images/wp/magma_wp_jumper.jpg)
+
+### Jumper Procedure
+
+1. Confirm that the charger and internal battery are
+   disconnected.
+2. Compare the physical motherboard with the official
+   MAGMA reference photograph.
+3. Identify the two designated write-protection contacts.
+4. Temporarily bridge the designated contacts using
+   an appropriate jumper.
+5. Ensure the jumper cannot contact any surrounding
+   components or move during reassembly.
+6. Reconnect the internal battery.
+7. Reassemble the Chromebook before powering it on.
+
+Do not use an AI-generated motherboard photograph to
+identify electrical contacts.
+
+> [!CAUTION]
+> Connecting incorrect motherboard contacts can permanently
+> damage the device. Stop if the motherboard layout does
+> not match the reference photograph.
+
+[Official Write Protection Instructions](https://docs.mrchromebox.tech/docs/firmware/wp/disabling.html)
+
+---
+
+## Step 7 — Open the ChromeOS Developer Terminal
+
+1. Connect the charger.
+2. Turn on the Chromebook.
+3. Press `CTRL + D` at the Developer Mode screen.
+4. Wait for the ChromeOS login screen.
+5. Press:
+
+```text
+CTRL + ALT + F2
+```
+
+On most Chromebook keyboards, F2 is the forward-arrow
+key on the top row.
+
+At the login prompt, enter:
+
+```text
+chronos
+```
+
+Press Enter.
+
+No password is normally required.
+
+You should now have access to the VT2 developer terminal.
+
+> [!NOTE]
+> Modern ChromeOS versions require the firmware utility
+> to be run from VT2 instead of the Crosh or Linux
+> development environment terminal.
+
+---
+
+## Step 8 — Verify Write Protection Status
+
+Run the following command:
+
+```bash
+crossystem wpsw_cur
+```
+
+### Expected Output
+
+```text
+0
+```
+
+| Output | Meaning |
 |---|---|
-| ChromeOS Removal | ✅ Successful |
-| Custom Firmware | ✅ Successful |
-| USB Boot | ✅ Successful |
-| Linux Mint Installation | ✅ Successful |
-| Desktop Environment | ✅ Operational |
-| Internal Storage Boot | ✅ Successful |
+| 0 | Hardware write protection is disabled |
+| 1 | Hardware write protection is enabled |
+
+Additional security chip information can be viewed with:
+
+```bash
+sudo gsctool -a -w
+```
+
+If hardware write protection is still enabled, stop and
+verify the hardware configuration before proceeding.
+
+The MrChromebox Firmware Utility handles the necessary
+software write-protection configuration during flashing.
 
 ---
 
-## Phase 6 — Post-Installation Configuration
+## Step 9 — Download the MrChromebox Firmware Utility
 
-After installation, the operating system and hardware
-were tested for functionality.
+Ensure the Chromebook has an active internet connection.
 
-### Useful System Information Commands
+Run the following command from the VT2 terminal:
 
-Check operating system information:
+```bash
+cd; curl -LOf https://mrchromebox.tech/firmware-util.sh && sudo bash firmware-util.sh
+```
+
+### Command Explanation
+
+| Command | Purpose |
+|---|---|
+| `cd` | Navigate to the home directory |
+| `curl` | Download the firmware utility |
+| `-L` | Follow redirects |
+| `-O` | Preserve the original filename |
+| `-f` | Fail on HTTP errors |
+| `sudo` | Run with administrative privileges |
+| `bash` | Execute the downloaded script |
+
+The MrChromebox Firmware Utility menu should appear.
+
+Verify the displayed board name, firmware type, and
+write-protection status.
+
+[Official Firmware Utility Documentation](https://docs.mrchromebox.tech/docs/fwscript.html)
+
+---
+
+## Step 10 — Install UEFI Full ROM Firmware
+
+> [!WARNING]
+> Keep the Chromebook connected to reliable external
+> power throughout the entire flashing process.
+
+1. Locate the option labeled:
+
+```text
+Install/Update UEFI Full ROM Firmware
+```
+
+2. Select the corresponding menu option.
+3. Confirm that the detected device is correct.
+4. Read all displayed warnings.
+5. Connect the separate firmware backup USB drive.
+6. Accept the option to back up the original firmware.
+7. Select the correct backup device.
+8. Wait for the backup to finish.
+9. Confirm the firmware installation.
+10. Allow the utility to download, write, and verify
+    the firmware.
+11. Wait for the successful installation message.
+12. Select the shutdown option from the utility menu.
+
+### Important Firmware Backup
+
+Keep multiple copies of the original firmware backup.
+
+Recommended storage locations:
+
+- Separate USB drive
+- Personal computer
+- Private cloud storage
+
+Do not upload the original firmware backup to a public
+GitHub repository because it may contain device-specific
+identifiers.
+
+> [!CAUTION]
+> If flashing fails, do not shut down or restart the
+> Chromebook. Follow the firmware utility's recovery
+> instructions while the system is still running.
+
+[Official Firmware Flashing Guide](https://docs.mrchromebox.tech/docs/firmware/flashing-firmware.html)
+
+---
+
+## Step 11 — Remove the Temporary Jumper
+
+After confirming the firmware installation succeeded:
+
+1. Completely power off the Chromebook.
+2. Disconnect external power.
+3. Remove the bottom cover.
+4. Disconnect the internal battery.
+5. Remove the temporary jumper wire.
+6. Inspect the motherboard for loose conductive material.
+7. Reconnect the battery securely.
+8. Reinstall the bottom cover and screws.
+
+Removing the hardware jumper does not necessarily
+re-enable all software firmware protections.
+
+---
+
+## Step 12 — Boot From the Linux Mint USB
+
+1. Insert the prepared Linux Mint USB drive.
+2. Connect the charger.
+3. Power on the Chromebook.
+4. Allow up to a minute for the initial firmware boot.
+5. Press `ESC` when the MrChromebox boot screen appears.
+6. Select Boot Menu.
+7. Select the USB flash drive.
+8. Select Start Linux Mint.
+9. Wait for the live desktop to load.
+
+### Live Environment Testing
+
+Before installing, test the following:
+
+- Keyboard
+- Trackpad
+- Wi-Fi
+- Display
+- Audio
+- USB ports
+- Battery detection
+
+[UEFI Boot Documentation](https://docs.mrchromebox.tech/docs/firmware/booting.html)
+
+---
+
+## Step 13 — Install Linux Mint XFCE
+
+1. Double-click Install Linux Mint.
+2. Select your preferred language.
+3. Select your keyboard layout.
+4. Connect to Wi-Fi if available.
+5. Select multimedia codecs if desired and offered.
+6. Select the automated installation or
+   Erase disk and install Linux Mint option.
+7. Carefully identify the Chromebook's internal storage.
+8. Confirm the selected disk can be erased.
+9. Select your time zone.
+10. Create a username and password.
+11. Begin installation.
+12. Wait for installation to complete.
+13. Restart the computer.
+14. Remove the USB drive when prompted.
+15. Press Enter if prompted.
+
+Linux Mint should now boot directly from internal storage.
+
+> [!WARNING]
+> Selecting an entire-disk installation permanently
+> deletes existing partitions on the selected drive.
+
+[Official Linux Mint Installation Guide](https://linuxmint-installation-guide.readthedocs.io/en/latest/install.html)
+
+---
+
+# 🐧 Post-Installation Configuration
+
+## Step 14 — Update Linux Mint
+
+Open the terminal using:
+
+```text
+CTRL + ALT + T
+```
+
+Refresh the package repositories.
+
+```bash
+sudo apt update
+```
+
+Install available package upgrades.
+
+```bash
+sudo apt upgrade
+```
+
+Restart after updates are complete.
+
+```bash
+sudo reboot
+```
+
+---
+
+## Step 15 — Install Useful System Utilities
+
+The following packages are optional but useful for
+hardware diagnostics and development.
+
+```bash
+sudo apt install curl wget git htop inxi lm-sensors pciutils usbutils upower
+```
+
+| Package | Purpose |
+|---|---|
+| curl | File transfers |
+| wget | Downloading files |
+| git | Version control |
+| htop | Resource monitoring |
+| inxi | System information |
+| lm-sensors | Temperature monitoring |
+| pciutils | PCI hardware information |
+| usbutils | USB hardware information |
+| upower | Battery and power information |
+
+---
+
+## Step 16 — Verify System Information
+
+### Complete System Overview
+
+```bash
+inxi -Fz
+```
+
+### Operating System
 
 ```bash
 cat /etc/os-release
 ```
 
-Check kernel version:
+### Kernel Version
 
 ```bash
 uname -r
 ```
 
-Check processor information:
+### Processor
 
 ```bash
 lscpu
 ```
 
-Check available memory:
+### RAM
 
 ```bash
 free -h
 ```
 
-Check storage devices:
+### Storage
 
 ```bash
-lsblk
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
 ```
 
-Check connected USB devices:
+### Available Disk Space
+
+```bash
+df -h
+```
+
+### Graphics Hardware
+
+```bash
+inxi -G
+```
+
+### Audio Hardware
+
+```bash
+inxi -A
+```
+
+### Network Hardware
+
+```bash
+inxi -N
+```
+
+### USB Devices
 
 ```bash
 lsusb
 ```
 
-Check battery information:
+### PCI Devices
+
+```bash
+lspci
+```
+
+### Temperature Sensors
+
+```bash
+sensors
+```
+
+### Resource Monitoring
+
+```bash
+htop
+```
+
+Press F10 to exit htop.
+
+---
+
+## Step 17 — Battery Diagnostics
+
+Display available power devices.
+
+```bash
+upower -e
+```
+
+Display detailed power information.
 
 ```bash
 upower -d
 ```
 
+Display battery-specific information.
+
+```bash
+upower -i "$(upower -e | grep -m1 battery)"
+```
+
+Check available power supply devices.
+
+```bash
+ls /sys/class/power_supply/
+```
+
+Check battery capacity.
+
+```bash
+cat /sys/class/power_supply/BAT*/capacity
+```
+
+Check charging status.
+
+```bash
+cat /sys/class/power_supply/BAT*/status
+```
+
+Check current boot warnings and errors.
+
+```bash
+journalctl -b -p warning
+```
+
+These commands help document battery behavior while
+Linux is running. They cannot independently diagnose
+a failure that occurs before the firmware starts.
+
 ---
+
+## Step 18 — Performance Testing
+
+### Measure Boot Time
+
+```bash
+systemd-analyze
+```
+
+### Identify Slow Startup Services
+
+```bash
+systemd-analyze blame
+```
+
+### Check Memory Usage
+
+```bash
+free -h
+```
+
+### Check System Load
+
+```bash
+uptime
+```
+
+### Record Desktop Performance
+
+| Test | Result |
+|---|---|
+| Boot Time | Pending |
+| Idle RAM Usage | Pending |
+| Available Storage | Pending |
+| Battery Runtime | Pending |
+| Idle CPU Temperature | Pending |
+
+---
+
+# 🔧 Common Problems & Solutions
+
+| Problem | Recommended Action |
+|---|---|
+| Firmware utility cannot download | Verify internet connection and system date |
+| sudo unavailable | Confirm you are using VT2 |
+| Write protection enabled | Verify board-specific documentation |
+| Firmware flashing error | Do not restart; follow recovery instructions |
+| Black screen after flashing | Allow time for initial firmware startup |
+| USB drive missing | Reinsert the USB drive or try another port |
+| UEFI shell appears | Enter the firmware boot menu |
+| Linux installer cannot find storage | Check storage detection using lsblk |
+| No audio | Check audio devices and Chromebook Linux compatibility |
+| Wi-Fi unavailable | Check network hardware and Driver Manager |
+| Battery not detected | Inspect battery information using upower |
+| Requires charger to boot | Investigate firmware and hardware power initialization |
+
+---
+
+# ⚠️ Known Issue — Battery Startup
+
+My converted Chromebook currently requires external
+power to initiate startup.
+
+After Linux Mint finishes booting, the charger can be
+disconnected and the laptop continues operating normally
+using the internal battery.
+
+### Current Workaround
+
+1. Connect the charger.
+2. Turn on the Chromebook.
+3. Wait for Linux Mint to load.
+4. Disconnect the charger.
+5. Continue using the laptop on battery power.
+
+### Current Status
+
+| Function | Result |
+|---|---|
+| Startup with charger | ✅ Working |
+| Startup without charger | ❌ Not working |
+| Battery-powered operation | ✅ Working |
+| Disconnect charger after startup | ✅ Working |
+
+The underlying cause is currently unconfirmed.
+
+---
+
+# 🆘 Recovery Resources
+
+If something goes wrong, consult the appropriate
+recovery documentation before attempting additional
+firmware modifications.
+
+- [MrChromebox Recovery Documentation](https://docs.mrchromebox.tech/docs/reverting/)
+- [MrChromebox Firmware Utility](https://docs.mrchromebox.tech/docs/fwscript.html)
+- [MrChromebox Supported Devices](https://docs.mrchromebox.tech/docs/supported-devices.html)
+- [Linux Mint Forums](https://forums.linuxmint.com/)
+- [Chrultrabook Community](https://forum.chrultrabook.com/)
+
+Restoring ChromeOS after a Full ROM conversion generally
+requires restoring compatible stock firmware before using
+ChromeOS recovery media.
+
+---
+
+# 📚 Additional Resources
+
+- [Linux Mint](https://linuxmint.com/)
+- [Linux Mint Documentation](https://linuxmint-installation-guide.readthedocs.io/)
+- [Rufus](https://rufus.ie/)
+- [MrChromebox](https://mrchromebox.tech/)
+- [MrChromebox Documentation](https://docs.mrchromebox.tech/)
+- [XFCE](https://xfce.org/)
+- [Coreboot](https://www.coreboot.org/)
+- [ChromiumOS](https://www.chromium.org/chromium-os/)
+
+---
+
+# 👤 Author
+
+[MarkBuilds059](https://github.com/MarkBuilds059)
+
 
 # 🔍 Hardware Compatibility
 
