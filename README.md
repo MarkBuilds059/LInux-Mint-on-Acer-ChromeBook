@@ -271,9 +271,8 @@ Full ROM firmware.
 
 ### Official Jumper Reference
 
-![MAGMA Write Protection Jumper](https://docs.mrchromebox.tech/images/wp/magma_wp_jumper.jpg)
+<img width="300" alt="ChatGPT Image Dec 31, 2026, 02_13_30 PM" src="https://github.com/user-attachments/assets/b318c09f-6d7a-4f48-99b0-f5d2d8fec2de" />
 
-[View Full Resolution Reference](https://docs.mrchromebox.tech/images/wp/magma_wp_jumper.jpg)
 
 ### Jumper Procedure
 
